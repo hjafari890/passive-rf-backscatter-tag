@@ -1,21 +1,27 @@
-MIT License
+Copyright (c) 2026 hjafari890. All Rights Reserved.
 
-Copyright (c) 2026 Hassan Jafari
+PRE-PUBLICATION ACADEMIC & PORTFOLIO EVALUATION LICENSE
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This repository is published strictly as a technical portfolio showcase
+accompanying ongoing academic research and manuscript preparation.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+PERMITTED USE
+- Viewing and reviewing the documentation, visual figures, hardware renders,
+  and sanitized interface specifications in this repository for recruitment,
+  technical evaluation, or academic peer discussion is permitted.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+RESTRICTIONS
+- No license is granted to copy, modify, merge, publish, distribute,
+  sublicense, train machine-learning models on, or commercially exploit any
+  part of this repository, its designs, figures, or interface specifications
+  without the express prior written permission of the copyright holder.
+- Full firmware source code, SDR digital signal processing pipelines,
+  adaptive modulation and coding (AMC) controllers, PCB manufacturing files,
+  and raw experimental datasets are withheld pending peer-reviewed publication.
+
+THE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+For academic collaboration, technical interview walkthroughs, or licensing
+inquiries, please contact the repository owner via GitHub.

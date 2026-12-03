@@ -1,68 +1,72 @@
-# =============================================================================
-# Git Ignore Configuration for Passive RF Backscatter Tag Repository
-# =============================================================================
+# ==============================================================================
+# Pre-Publication Protection .gitignore (Portfolio Showcase Mode)
+# All unpublished research directories, firmware, SDR DSP, PCB CAM files,
+# raw benchmark datasets, and manuscripts are strictly excluded from git.
+# ==============================================================================
 
-# External cloned third-party repositories
+# Unpublished Research & Private Local Directories
+BLE testbed/
+PCB design/
+SDR/
+poc_testbed/
+paper/
+system model/
+Reports and Slides/
+notes/
+medical lit review/
 open source systems/
-
-# Binary installers, executables, and desktop shortcuts
-*.exe
-*.dll
-*.so
-*.dylib
-*.lnk
+video darkness/
 SDR setup/
 
-# Large PDF/PPTX presentation archives and research papers
-*.pptx
-Reports and Slides/
-Notes/
-paper/
+# Internal Project State & Handoff Documents
+PROJECT_STATE.md
+BENCHMARK_HANDOFF_REPORT.md
+AMC_PAPER_STARTER_BRIEF.md
 
-# Timestamped raw IQ snapshot dumps (.mat, .npz)
-*.mat
-*.npz
-output/snapshots/
-ant test/03_sdr_software/output/snapshots/
-software/output/snapshots/
-simulation/output/
-
-# Python caches and virtual environments
+# Local Tooling, Caches & Build Artifacts
+.agents/
+.pytest_cache/
+.vscode/
+.idea/
 __pycache__/
 *.py[cod]
 *$py.class
-*.egg-info/
-.pytest_cache/
-venv/
-.venv/
-env/
-
-# KiCad temporary & backup files
-*.kicad_prl
-*-bak
-*.bak
-*.kicad_pcb-bak
-*.kicad_sch-bak
-.history/
-ant test/01_pcb_design/kicad_projects/.history/
-ant test/01_pcb_design/ready_for_milling/Archive_END_Platform_SWRA416_Helical/
-
-# Scratch altium analysis scripts
-ant test/06_utilities_and_archive/
-ant test/BS automation/
-
-# OS and IDE temporary files
-.DS_Store
+*.out
+*.elf
+*.bin
+*.hex
+*.map
+*.obj
+*.o
+*.d
+*.log
+*.csv
+*.json
+*.zip
+*.7z
+*.rar
+*.pdf
+*.docx
+*.pptx
+*.xlsx
+*.grc
+*.kicad_pcb
+*.kicad_sch
+*.kicad_pro
+*.kicad_dru
+*.gbr
+*.gbl
+*.gtl
+*.gbs
+*.gts
+*.gbo
+*.gto
+*.gm1
+*.drl
+*.dxf
+*.step
+*.stp
+*.wrl
+*.glb
 Thumbs.db
-desktop.ini
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# OneDrive and Office temporary files
-~$*
-*.tmp
-
-# Agent workspace artifacts
-.agents/
+.DS_Store
