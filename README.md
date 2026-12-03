@@ -110,7 +110,7 @@ $$z[n] = \frac{y_{\text{sub}}[n] \cdot y_0^*[n]}{|y_0[n]| + \varepsilon}$$
 
 - **Phase-Noise & GFSK Stripping:** Cancels common-mode BLE GFSK phase trajectory and illuminator LO phase noise while preserving the tag's subcarrier modulation envelope, frequency hops, and differential phase transitions.
 - **Blind Synchronization & Multi-Family Decoding:** A unified downstream decoder performs symbol-aligned blind 24-bit header correlation, local peak refinement, residual CFO compensation, and soft-decision LLR extraction feeding all **15 demodulators** (`OOK`, `4-ASK`, `4-PPM`, `FM0`, `Manchester`, `Miller-2/4`, `DBPSK`, `2/4/8-FSK`, `GFSK`, `5/8/4-ary CSS`) and **9 coding schemes** (`CRC-8/16`, `Rep(3,1)`, `Hamming(7,4)`, `Hamming(15,11) SECDED`, `BCH(31,16)`, `Ext. Golay(24,12)`, `RS(15,11)`, `Conv(R=1/2, K=7) + Viterbi`).
-- **Statistical Rigor:** Automated evaluation computes Wilson 95% confidence intervals for PRR, Welch two-sample *t*-tests for A/B antenna comparisons, 99% occupied bandwidth ($B_{99\%}$), and hardware-measured energy per delivered goodput bit (`nJ/bit`).
+- **Statistical Rigor:** Automated evaluation computes Wilson 95% confidence intervals for PRR, Welch two-sample *t*-tests for A/B antenna comparisons, 99% occupied bandwidth (B<sub>99%</sub>), and hardware-measured energy per delivered goodput bit (`nJ/bit`).
 
 ---
 
