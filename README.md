@@ -3,7 +3,7 @@
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved%20(Pre--Publication)-red.svg)](LICENSE)
 [![RF Band: 2.4 GHz ISM / BLE](https://img.shields.io/badge/RF%20Band-2.4%20GHz%20ISM%20%2F%20BLE-blue.svg)](#system-architecture)
 [![Hardware: TI CC2652R1 & CC2650](https://img.shields.io/badge/MCU-TI%20CC2652R1%20%2F%20CC2650-crimson.svg)](#hardware-engineering-progression)
-[![SDR: NI USRP-2900](https://img.shields.io/badge/SDR-NI%20USRP--2900-orange.svg)](#empirical-modulation-coding--power-benchmark)
+[![SDR: NI USRP-2900](https://img.shields.io/badge/SDR-NI%20USRP--2900%20%2F%20GNU%20Radio%203.10-orange.svg)](#digital-signal-processing-dsp-architecture)
 [![PCB: KiCad 9/10 4-Layer RF](https://img.shields.io/badge/PCB-4--Layer%2049.97%CE%A9%20CPWG-blueviolet.svg)](#phase-1-4-layer-adg902-bowtie-backscatter-boosterpack)
 [![Validation: 2,496 Live RF Trials](https://img.shields.io/badge/Live%20Hardware-2%2C496%20RF%20Trials%20%2B%20208%20EnergyTrace-brightgreen.svg)](#empirical-modulation-coding--power-benchmark)
 
@@ -15,7 +15,7 @@
 
 ## Executive Summary
 
-An end-to-end **RF hardware, bare-metal embedded firmware, and software-defined radio (SDR) research platform** demonstrating **zero-FPGA, single-SPST ambient BLE backscatter communication** at `2.4 GHz`. Starting from custom CNC-milled single-sided FR-4 antennas (Phase 0) and a custom 4-layer RF BoosterPack PCB (Phase 1), the system evolved into a fully automated hardware-in-the-loop (HIL) testbed (Phase 2) benchmarking **15 hardware-native modulations × 9 coding schemes** across `1–500 kbps` and a `26 dB` illuminator power sweep (`+5` to `−21 dBm`) with synchronized **XDS110 EnergyTrace** hardware power profiling.
+An end-to-end **RF hardware, bare-metal embedded firmware, and software-defined radio (SDR) research platform** demonstrating **zero-FPGA, single-SPST ambient BLE backscatter communication** at `2.4 GHz`. Starting from custom CNC-milled single-sided FR-4 antennas (Phase 0) and a custom 4-layer RF BoosterPack PCB (Phase 1), the system evolved into a fully automated hardware-in-the-loop (HIL) testbed (Phase 2) benchmarking **15 hardware-native modulations × 9 coding schemes** across `1–500 kbps` and a `26 dB` illuminator power sweep (`+5` to `−21 dBm`) with synchronized **XDS110 EnergyTrace** hardware power profiling and custom PyQt5/GNU Radio instrumentation dashboards.
 
 ![Live 2.4 GHz Ambient BLE Backscatter Benchtop Testbed](showcase/assets/benchtop_ble_testbed.jpg)
 *Live three-node benchtop testbed: Independent commercial TI CC2650 BLE GFSK illuminator (left), zero-FPGA CC2652R1 + ADG902 SPST backscatter tag (center), and passive RX-only NI USRP-2900 SDR reader (right).*
@@ -68,20 +68,87 @@ flowchart LR
 
 ---
 
-## Hardware Engineering Progression
+## Custom Engineering Dashboards & Instrumentation Suite
+
+A suite of real-time PyQt5 / PyQtGraph / GNU Radio dashboards was developed to control dual-MCU hardware, visualize passive cross-band DSP in real time, execute statistical A/B antenna benchmarks, and run automated 2,496-trial modulation/FEC/EnergyTrace sweeps.
+
+| Dual-MCU Command Center (`CC2650` + `CC2652R1`) | Ambient BLE SDR Receiver & Real-Time Cross-Band DSP |
+| :---: | :---: |
+| ![Dual-MCU Command Center](showcase/assets/dashboard_dual_mcu.png) | ![Ambient BLE SDR Dashboard](showcase/assets/dashboard_sdr_ble.png) |
+| *Live BLE ISM channel allocation, 73-bit frame visualizer, subcarrier trajectory, and EnergyTrace telemetry.* | *Dual-band RF spectrum (`0 MHz` BLE + `+2 MHz` sideband), post-cancellation baseband PSD, soft decisions, and CRC-8 log.* |
+
+| 6-Tab Modulation, FEC & EnergyTrace Benchmark Studio | Statistical A/B RX Antenna Benchmark Dashboard |
+| :---: | :---: |
+| ![Modulation Benchmark Studio](showcase/assets/dashboard_modulation_benchmark.png) | ![Antenna A/B Benchmark Dashboard](showcase/assets/dashboard_antenna_benchmark.png) |
+| *Family-grouped Goodput/PRR ceilings, occupied `B_99%` bandwidth, and measured `nJ/bit` hardware power table.* | *Matched-RF A/B antenna capture with Welch *t*-test verdict banner, mean ± std deltas, and stability time-series.* |
+
+| GNU Radio 3.10 v7 Mission-Control Receiver | Phase 0 SDR Acquisition GUI & GNU Radio Vector Sink |
+| :---: | :---: |
+| ![GNU Radio v7 Dashboard](showcase/assets/dashboard_gnuradio_v7.png) | ![Phase 0 Python GUI](showcase/assets/phase0_python_gui_dashboard.png) |
+| *Native C++/VOLK SIMD GNU Radio receiver with bistatic channel simulator and 4-mode CW/DSSS demodulation.* | *Early-stage Python/Tkinter real-time USRP acquisition GUI developed for Phase 0 FR-4 antenna characterization.* |
+
+---
+
+## Digital Signal Processing (DSP) Architecture
+
+The SDR receiver stack evolved across three generations—from baseband vector-phase load sensing to high-throughput, zero-sync ambient BLE demodulation:
+
+### 1. Three-Generation Receiver Evolution
+
+| Generation | Excitation & Front-End | Core DSP Pipeline | Key Achievement |
+| :--- | :--- | :--- | :--- |
+| **Gen 1 (Phase 0)** | CW @ `2.44 GHz` (`USRP-2900` TX/RX) | Complex baseband I/Q trajectory & GNU Radio Qt Vector Sink | Verified $180^\circ$ phase flip & $\Delta\vec{V}$ separation on milled FR-4 tags |
+| **Gen 2 (CW PoC & GR v7)** | `+20 kHz` Offset-CW (`200 kHz` tag subcarrier) | `dc_blocker_cc` → `freq_xlating_fir_filter_ccc` → `agc2_cc` → Boxcar MF → Gardner `symbol_sync` → Costas / Quad Demod → `CRC-8` | Bypassed `0 Hz` DC-offset notch; achieved **`+45.58 dB`** sideband SNR & `0%` PER (`15/15` OTA packets) |
+| **Gen 3 (Ambient BLE)** | Uncontrolled `1 Mbps` BLE GFSK (`CC2650`), RX-only USRP (`4.8–8.0 MS/s`) | Matched dual-band FIR channelizers → **Passive Cross-Band Conjugate Cancellation** → Blind 24-bit header lock & residual CFO estimation → Multi-family demod + 9 FEC decoders | **`0` USRP overflows** across `2,496` trials; recovered `100%` PRR down to `−21 dBm` (`+22.8 dB` bench post-cancel SNR) |
+
+### 2. Passive Cross-Band Self-Interference Suppression (Ambient BLE)
+Under uncontrolled commercial BLE excitation, the direct-path `1 Mbps` GFSK carrier ($BT = 0.5$, $h = 0.5$) smears its unknown phase modulation $\phi_{\text{BLE}}(t)$ directly onto the tag's frequency-shifted `+2 MHz` sideband, making standard CW demodulation fail (`0%` CRC-OK, `BER ≈ 0.35`).
+
+Without demodulating BLE packets or sharing a clock/cable between nodes, the passive reader extracts both the direct-path baseband reference $y_0[n]$ (`0 MHz`) and the tag sideband $y_{\text{sub}}[n]$ (`+2 MHz`) using matched linear-phase symmetric FIR channelizers, then strips the unknown ambient phase modulation via normalized conjugate cancellation:
+
+$$z[n] = \frac{y_{\text{sub}}[n] \cdot y_0^*[n]}{|y_0[n]| + \varepsilon}$$
+
+- **Phase-Noise & GFSK Stripping:** Cancels common-mode BLE GFSK phase trajectory and illuminator LO phase noise while preserving the tag's subcarrier modulation envelope, frequency hops, and differential phase transitions.
+- **Blind Synchronization & Multi-Family Decoding:** A unified downstream decoder performs symbol-aligned blind 24-bit header correlation, local peak refinement, residual CFO compensation, and soft-decision LLR extraction feeding all **15 demodulators** (`OOK`, `4-ASK`, `4-PPM`, `FM0`, `Manchester`, `Miller-2/4`, `DBPSK`, `2/4/8-FSK`, `GFSK`, `5/8/4-ary CSS`) and **9 coding schemes** (`CRC-8/16`, `Rep(3,1)`, `Hamming(7,4)`, `Hamming(15,11) SECDED`, `BCH(31,16)`, `Ext. Golay(24,12)`, `RS(15,11)`, `Conv(R=1/2, K=7) + Viterbi`).
+- **Statistical Rigor:** Automated evaluation computes Wilson 95% confidence intervals for PRR, Welch two-sample *t*-tests for A/B antenna comparisons, 99% occupied bandwidth ($B_{99\%}$), and hardware-measured energy per delivered goodput bit (`nJ/bit`).
+
+---
+
+## Operating Principle & Hardware Engineering Progression
+
+### Fundamental Physics: Harrington Loaded-Scatterer Theory (Phase 0 Foundation)
+The tag modulates incident RF illumination without an active RF oscillator or power amplifier. By **Harrington's theory of loaded scatterers**, switching an antenna's load impedance $Z_L = R_L + jX_L$ modulates its reradiated radar cross section:
+
+$$\sigma(Z_L) = \left| \sqrt{\sigma_{\text{str}}} - \frac{\lambda}{\sqrt{4\pi}} \frac{R_a}{Z_a + Z_L} \cdot \tilde{g} \right|^2, \qquad \Delta\sigma = \frac{\lambda^2}{4\pi} G_a^2 |\Gamma_1 - \Gamma_2|^2$$
+
+where $\sigma_{\text{str}}$ is structural RCS, $Z_a = R_a + jX_a \approx 50\,\Omega$ is antenna impedance, and $\Gamma_L = (Z_L - Z_0^*)/(Z_L + Z_0)$. Early Phase 0 prototypes validated 3 discrete physical load states on header `J1`:
+
+| State | Physical Termination | Impedance ($Z_L$) | Reflection ($\Gamma$) | RF Action | Constellation Behavior |
+| :---: | :---: | :---: | :---: | :--- | :--- |
+| **State 1** | `50 Ω` SMD 0805 Resistor | `50 Ω` | $\Gamma \approx 0$ | **Absorb** (minimum backscatter) | Baseline origin |
+| **State 2** | Direct GND Short Jumper | `0 Ω` | $\Gamma \approx -1 \angle 180^\circ$ | **Reflect** ($180^\circ$ phase inversion) | Inverted phase quadrant |
+| **State 3** | Open Circuit | $\infty\,\Omega$ | $\Gamma \approx +1 \angle 0^\circ$ | **Reflect** (in-phase, $0^\circ$) | Opposite phase quadrant |
+
+---
 
 ### Phase 0: Single-Sided Zero-Via CNC-Milled FR-4 Antenna Prototypes
-Designed, simulated, and milled three passive backscatter tag antennas on standard `1.6 mm` FR-4 (`εr = 4.4`, `tan δ = 0.02`, zero vias, `0.40 mm` isolation bit) to validate Harrington's loaded-scatterer theory (`50 Ω` absorb, `0 Ω` short, open-circuit states) over the air with an NI USRP-2900.
+Engineered specifically for **single-sided CNC isolation milling** (LPKF ProtoMat / 3018 CNC) with zero plated through-holes:
+- **Substrate:** Standard `1.6 mm` FR-4 ($\varepsilon_r = 4.4$, $\tan\delta = 0.02$), `35 μm` (1 oz) top copper (`F.Cu`), zero vias.
+- **Milling Constraints & Feedline:** `0.40 mm` isolation bit, $\ge 0.50\text{ mm}$ clearance/trace width; single-sided CPWG feed ($W = 1.85\text{ mm}$, $G = 0.50\text{ mm}$, $Z_0 = 49.0\,\Omega$).
 
-| Prototype | Band | Geometry | Simulated $S_{11}$ | Gain ($G_a$) | Diff. RCS ($\Delta\sigma$) |
-| :--- | :---: | :--- | :---: | :---: | :---: |
-| **Board 1 (IFA)** | `2.44 GHz` | Planar Inverted-F (`45 × 35 mm`) | `−24.4 dB` | `+2.1 dBi` | `−26.5 dBsm` |
-| **Board 2 (Meander)** | `868 / 915 MHz` | Zero-Via Meander Monopole (`45 × 38 mm`) | `−19.2 dB` | `+0.8 dBi` | `−21.8 dBsm` |
-| **Board 3 (Cavity Bowtie)** | `2.44 GHz` | Dual `80°` Radial Bowtie Cavity (`60 × 55 mm`) | `−18.6 dB` | `+4.2 dBi` | `−22.5 dBsm` |
+| Parameter | Board 1: 2.44 GHz IFA Tag | Board 2: Sub-1GHz Meander Tag | Board 3: Cavity Bowtie Tag |
+| :--- | :---: | :---: | :---: |
+| **CAD Layout** | ![Board 1 IFA](showcase/assets/phase0_board1_ifa_cad.png) | ![Board 2 Meander](showcase/assets/phase0_board2_meander_cad.png) | ![Board 3 Bowtie](showcase/assets/phase0_board3_bowtie_cad.png) |
+| **Operating Band** | `2.440 GHz` (ISM / Wi-Fi) | `868 / 915 MHz` (IoT / RFID) | `2.437 GHz` (Wi-Fi Ch 6) |
+| **Antenna Geometry** | Planar Inverted-F (TI SWRA117D derived) | Single-Sided Meander ($L_{\text{eff}} = 73.5\text{ mm}$) | Radial Cavity Bowtie ($80^\circ$ sector) |
+| **Board Footprint** | `45.0 × 35.0 mm` | `45.0 × 38.0 mm` | `60.0 × 55.0 mm` |
+| **Simulated Gain ($G_a$)** | `+2.1 dBi` | `+0.8 dBi` | `+4.2 dBi` |
+| **Return Loss ($S_{11}$)** | `−24.4 dB` | `−19.2 dB` | `−18.6 dB` (Wideband) |
+| **Diff. RCS ($\Delta\sigma$)** | `−26.5 dBsm` (`0.0022 m²`) | `−21.8 dBsm` (`0.0066 m²`) | `−22.5 dBsm` (`0.0056 m²`) |
 
-| Fabricated Single-Sided FR-4 Prototypes | Simulated $S_{11}$ Return Loss Comparison |
-| :---: | :---: |
-| ![Phase 0 Fabricated Antennas](showcase/assets/phase0_fabricated_antennas.png) | ![Phase 0 S11 Comparison](showcase/assets/phase0_s11_comparison.png) |
+| Fabricated Single-Sided FR-4 Prototypes | Simulated $S_{11}$ Return Loss & Smith Chart | GNU Radio Vector Phase Constellation |
+| :---: | :---: | :---: |
+| ![Phase 0 Fabricated Antennas](showcase/assets/phase0_fabricated_antennas.png) | ![Phase 0 S11 & Smith Chart](showcase/assets/phase0_s11_smith_simulation.png) | ![GNU Radio Vector Sink](showcase/assets/phase0_gnuradio_vector_sink.png) |
 
 ---
 
@@ -99,14 +166,15 @@ Engineered an automated KiCad 9/10 4-layer RF BoosterPack (`60.0 × 66.0 mm`, JL
 
 ---
 
-### Phase 2: Zero-FPGA Ambient BLE Backscatter Testbed
-Replaced CW illumination with a **standalone bare-metal `CC2650` commercial BLE illuminator** (7.6 KB Cortex-M3 firmware auto-booting continuous `1 Mbps` BLE GFSK on Ch 37/38/39 with physical button/LED control and UART CLI) and upgraded the `CC2652R1` tag to a **two-gear `48 MHz` hardware timer engine** synthesizing all 15 modulations from `1 kbps` to `500 kbps` without an FPGA or external envelope detector.
+### Phase 2: CW PoC → Zero-FPGA Ambient BLE Backscatter Testbed
+- **Stage 1 (1.0 kbps CW PoC on `CC2652R1`):** Verified bare-metal NoRTOS `200 kHz` PWM subcarrier + `1.0 kbps` OOK framing (`88 bits`, `CRC-8-CCITT`) on `LAUNCHXL-CC26X2R1` + `EVAL-ADG902EBZ` (`+45.58 dB` sideband SNR, `15/15` CRC-OK OTA packets, `13.614 mW` measured via XDS110 `EnergyTrace`).
+- **Stage 2 (Ambient BLE Illumination):** Built standalone 7.6 KB bare-metal Cortex-M3 firmware for `LAUNCHXL-CC2650` auto-booting continuous `1 Mbps` BLE GFSK on Ch 37/38/39 (`−21` to `+5 dBm`) and upgraded the `CC2652R1` tag to a **two-gear `48 MHz` hardware timer engine** synthesizing all 15 modulations from `1 kbps` to `500 kbps` without an FPGA or external envelope detector.
 
 ---
 
 ## Empirical Modulation, Coding & Power Benchmark
 
-To systematically characterize the physical limits of single-SPST ambient BLE backscatter, an automated HIL benchmark suite executed **2,496 live OTA RF trials** (`9` core modulations × `6` rates `5–250 kbps` × `4` codes × `6` illuminator TX powers `+5` to `−21 dBm` × `2` repeats, plus an extended `206`-trial `500 kbps` ceiling sweep across all **15** modulations) paired with **208 hardware `EnergyTrace` measurements** (`3.300 V` rail).
+An automated HIL campaign executed **2,496 live OTA RF trials** (`9` core modulations × `6` rates `5–250 kbps` × `4` codes × `6` illuminator TX powers `+5` to `−21 dBm` × `2` repeats, plus an extended `206`-trial `500 kbps` ceiling sweep across all **15** modulations) paired with **208 hardware `EnergyTrace` measurements** (`3.300 V` rail).
 
 ### Hardware-Native Modulation & Coding Space
 - **5 Modulation Families (15 schemes):**
@@ -134,11 +202,11 @@ To illustrate software engineering structure, static typing, and embedded HAL de
 
 ```text
 passive-rf-backscatter-tag/
-├── README.md                                    # Project portfolio & empirical showcase
+├── README.md                                    # Project portfolio, DSP & empirical showcase
 ├── LICENSE                                      # All Rights Reserved (Pre-Publication)
 ├── .gitignore                                   # Strict exclusion of unpublished code & data
 └── showcase/
-    ├── assets/                                  # Benchtop photo, 3D PCB renders & selected plots
+    ├── assets/                                  # Benchtop photo, dashboard captures, 3D PCB renders & plots
     └── interfaces/
         ├── tag_phy_interface.py                 # Typed PHY, coding & EnergyTrace contracts
         ├── sdr_receiver_interface.py            # Passive SDR cancellation & demodulator protocols
@@ -151,7 +219,7 @@ passive-rf-backscatter-tag/
 
 - **RF & Microwave Engineering:** Planar antenna design (IFA, meander, cavity-backed & wideband bowtie), 4-layer controlled-impedance CPWG (`49.97 Ω`), via-stitching fences, Smith-chart load modulation (`Γ`), KiCad 9/10 automation, ERC/DRC verification.
 - **Embedded Systems (Bare-Metal C):** TI `CC2652R1` (Cortex-M4F) & `CC2650` (Cortex-M3) NoRTOS firmware, `48 MHz` hardware PWM/timer synthesis, deterministic ISR/polling architectures, hardened Win32/UART telemetry, TI `EnergyTrace` (`stune.exe`) hardware power profiling.
-- **SDR & Digital Signal Processing:** `NI USRP-2900` (`UHD 4.8`), GNU Radio 3.10, passive cross-band self-interference cancellation, blind frame synchronization, residual CFO estimation, 15 demodulators, 9 FEC codecs (`Hamming`, `BCH`, `Golay`, `Reed-Solomon`, `Viterbi`).
+- **SDR & Digital Signal Processing:** `NI USRP-2900` (`UHD 4.8`), GNU Radio 3.10 C++/VOLK, passive cross-band self-interference cancellation, blind frame synchronization, residual CFO estimation, 15 demodulators, 9 FEC codecs (`Hamming`, `BCH`, `Golay`, `Reed-Solomon`, `Viterbi`).
 - **Systems Verification & Tooling:** Automated HIL test suites (`pytest`), Wilson 95% CIs, Welch *t*-tests, PyQt5/PyQtGraph real-time mission-control dashboards, Web Serial zero-install tooling.
 
 ---
